@@ -9,14 +9,26 @@
 <meta property="og:description" content="Two prompts joined by a low-loss corridor move the base-novel frontier of CLIP prompt learning. NeurIPS 2026.">
 <meta property="og:image" content="https://iemprog.github.io/DMC/assets/fig1_overview_main.png">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cline x1=%276%27 y1=%2716%27 x2=%2726%27 y2=%2716%27 stroke=%27%23756BB1%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%276%27 cy=%2716%27 r=%275%27 fill=%27%233182BD%27/%3E%3Ccircle cx=%2726%27 cy=%2716%27 r=%275%27 fill=%27%23D65A31%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-<link rel="stylesheet" href="assets/style.css">
-<script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="assets/style.css?v=20261218a">
+<link rel="stylesheet" href="assets/story.css?v=20261218a">
+<script>
+(function () {
+  var r = document.documentElement; r.classList.add("js");
+  try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") r.setAttribute("data-theme", t); } catch (e) {}
+})();
+</script>
 </head>
 <body>
+
+<button type="button" id="themeBtn" class="theme" aria-label="Switch to night mode" aria-pressed="false">
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+</button>
 
 <header class="hero">
   <p class="venue">NeurIPS 2026</p>
@@ -44,7 +56,44 @@
       BibTeX
     </a>
   </nav>
+
+  <p class="hook">Prompt learning asks one prompt to serve two objectives.</p>
+  <figure class="emblem">
+    <svg viewBox="0 0 360 150" role="img" aria-label="One prompt pulled in opposite directions: toward the base-class optimum by cross-entropy, and back toward zero-shot CLIP by the anchor.">
+      <defs>
+        <marker id="emS" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" class="f-spec"/></marker>
+        <marker id="emG" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" class="f-gen"/></marker>
+      </defs>
+      <g class="em-goal gen"><circle cx="40" cy="62" r="22"/><circle cx="40" cy="62" r="13"/><circle cx="40" cy="62" r="5"/></g>
+      <g class="em-goal spec"><circle cx="320" cy="62" r="22"/><circle cx="320" cy="62" r="13"/><circle cx="320" cy="62" r="5"/></g>
+      <line class="em-rail" x1="62" y1="62" x2="298" y2="62"/>
+      <g class="em-tug">
+        <line class="em-arrow s-gen" x1="168" y1="62" x2="110" y2="62" marker-end="url(#emG)"/>
+        <line class="em-arrow s-spec" x1="192" y1="62" x2="250" y2="62" marker-end="url(#emS)"/>
+        <circle class="pt f-ink" cx="180" cy="62" r="8"/>
+      </g>
+      <text class="svgtitle" x="40" y="110" text-anchor="middle">generalize</text>
+      <text class="keylab" x="40" y="128" text-anchor="middle">stay near zero-shot</text>
+      <text class="svgtitle" x="320" y="110" text-anchor="middle">specialize</text>
+      <text class="keylab" x="320" y="128" text-anchor="middle">fit base classes</text>
+      <text class="em-c" x="180" y="100" text-anchor="middle">one prompt</text>
+    </svg>
+  </figure>
+  <p class="hook2">It settles where the two pulls cancel. DMC gives each objective its own prompt.</p>
+  <p class="lede">Prompt learning on CLIP trades accuracy on unseen classes for accuracy on the training classes, because a single prompt has to follow two gradients that point in opposing directions. DMC gives each objective its own prompt, couples the two through a low-loss linear corridor in text-feature space, and deploys one point on that corridor, at the inference cost of a single prompt.</p>
+  <nav class="strip" aria-label="The story in four chapters"><a href="#ch1"><b>1</b><span>One prompt hits a ceiling</span><small>base up, novel down, HM unchanged</small></a><a href="#ch2"><b>2</b><span>Two prompts, one corridor</span><small>train apart, deploy one classifier</small></a><a href="#ch3"><b>3</b><span>The frontier moves</span><small>base and novel rise together</small></a><a href="#ch4"><b>4</b><span>Where it stops</span><small>the endpoints must stay apart</small></a></nav>
 </header>
+
+<nav class="toc" aria-label="Chapters">
+  <div class="tch"><a class="tt" href="#ch1"><b>1</b>One prompt hits a ceiling</a><ul>
+    <li><a href="#b-trade">Prompt tuning trades novel for base</a></li><li><a href="#b-grad">The two gradients oppose</a></li><li><a href="#b-loss">A better loss does not fix it</a></li></ul></div>
+  <div class="tch"><a class="tt" href="#ch2"><b>2</b>Two prompts, one corridor</a><ul>
+    <li><a href="#b-two">Each objective gets its own prompt</a></li><li><a href="#b-corr">Every point is a classifier</a></li><li><a href="#b-blind">Two class-blind regularizers</a></li></ul></div>
+  <div class="tch"><a class="tt" href="#ch3"><b>3</b>The frontier moves</a><ul>
+    <li><a href="#b-front">Base and novel rise together</a></li><li><a href="#b-valley">The corridor lies in a valley</a></li><li><a href="#b-eleven">Across 11 datasets</a></li><li><a href="#b-param">Not the extra prompt</a></li></ul></div>
+  <div class="tch"><a class="tt" href="#ch4"><b>4</b>Where it stops</a><ul>
+    <li><a href="#b-apart">The endpoints must stay apart</a></li><li><a href="#b-alpha">α is chosen offline</a></li></ul></div>
+</nav>
 
 <main>
 
@@ -124,12 +173,12 @@
   </figcaption>
 </figure>
 
-<p class="abstract">Prompt learning on CLIP trades accuracy on unseen classes for accuracy on the training classes, because a single prompt has to follow two gradients that point in opposing directions. DMC gives each objective its own prompt, couples the two through a low-loss linear corridor in text-feature space, and deploys one point on that corridor, at the inference cost of a single prompt.</p>
+<!-- ============================================================ CHAPTER 1 -->
+<section class="chapter" id="ch1">
+  <h2 class="chtitle"><b>1</b> One prompt hits a ceiling</h2>
 
-<section id="tradeoff">
-  <h2>The trade-off</h2>
-  <p>We tune CLIP's text prompt on the base half of each dataset's classes and test on both halves. Averaged over 11 datasets, CoOp gains 13.4 points on base classes and loses 11.0 on novel ones. The harmonic mean ends where zero-shot CLIP started.</p>
-
+  <h3 class="beat" id="b-trade">Prompt tuning trades novel for base</h3>
+  <p>We tune CLIP's text prompt on the base half of each dataset's classes and test on both halves. Averaged over 11 datasets, CoOp gains 13.4 points on base classes and loses 11.0 on novel ones.</p>
   <figure class="chart" id="tradeChart">
     <div class="legend"><span><i class="key k-ghost"></i>zero-shot CLIP</span><span><i class="key k-spec"></i>CoOp</span></div>
     <div class="bars">
@@ -140,14 +189,17 @@
     <div class="axis"><span style="left:0">0</span><span style="left:50%">50</span><span style="left:100%">100</span></div>
     <figcaption>Average accuracy over 11 datasets (%). Tick marks show zero-shot CLIP.</figcaption>
   </figure>
-</section>
+  <p class="punch">The harmonic mean ends where zero-shot CLIP started.</p>
 
-<section id="ceiling">
-  <h2>Why another loss does not fix it</h2>
-  <p>Methods such as KgCoOp and MergeTune add a regularizer <span class="m-gen">\(\mathcal{R}\)</span> that pulls the prompt back toward CLIP's zero-shot text features. When one prompt \(\mathbf{c}\) carries both terms, every stationary point of \(\mathcal{L}_{\mathrm{CE}} + \lambda\mathcal{R}\) satisfies</p>
-  <div class="eq">\[ \htmlClass{m-spec}{\nabla_{\mathbf{c}}\,\mathcal{L}_{\mathrm{CE}}} \;=\; -\lambda\,\htmlClass{m-gen}{\nabla_{\mathbf{c}}\,\mathcal{R}}. \]</div>
-  <p>No step from there improves both objectives, and changing \(\lambda\) slides the solution along the trade-off rather than past it. The opposition shows up in practice: at the converged single-prompt model, the cosine \(\rho\) between the two gradients is negative on all eight dataset and baseline pairs we measured. Its magnitude says that a trade-off exists, not how much DMC will gain.</p>
-
+  <h3 class="beat" id="b-grad">The two gradients oppose</h3>
+  <p>Methods such as KgCoOp and MergeTune add a regularizer <span class="m-gen">\(\mathcal{R}\)</span> that pulls the prompt back toward CLIP's zero-shot text features. When one prompt \(\mathbf{c}\) carries both terms, every stationary point satisfies a single condition.</p>
+  <div class="eqs one">
+    <div class="eqc">
+      <div class="eqn">\[ \htmlClass{m-spec}{\nabla_{\mathbf{c}}\,\mathcal{L}_{\mathrm{CE}}} \;=\; -\lambda\,\htmlClass{m-gen}{\nabla_{\mathbf{c}}\,\mathcal{R}} \]</div>
+      <div class="eqd">At a stationary point of \(\mathcal{L}_{\mathrm{CE}} + \lambda\mathcal{R}\), no step improves both objectives. Changing \(\lambda\) slides the solution along the trade-off, not past it.</div>
+    </div>
+  </div>
+  <p>The opposition shows up in practice: at the converged single-prompt model, the cosine \(\rho\) between the two gradients is negative on all eight dataset and baseline pairs we measured. Its magnitude says that a trade-off exists, not how much DMC will gain.</p>
   <figure class="chart" id="gammaChart">
     <div class="legend"><span><i class="key k-ink"></i>CoOp</span><span><i class="key k-ink2"></i>KgCoOp</span></div>
     <div class="gbars" id="gbars"></div>
@@ -155,17 +207,48 @@
     <figcaption>\(\rho = \cos(\nabla_{\mathbf{c}}\mathcal{L}_{\mathrm{CE}},\,\nabla_{\mathbf{c}}\mathcal{R})\) at the converged MergeTune prompt, over the full training set.</figcaption>
   </figure>
 
-  <p>Swapping the regularizer does not help either. Seven alternatives on the same single prompt, among them Fisher weighting, prompt-space EWC and zero-shot distillation, gained at most 0.40 HM on Caltech101 and Flowers102, about what retuning \(\lambda\) gives.</p>
+  <h3 class="beat" id="b-loss">A better loss does not fix it</h3>
+  <p>We swapped MergeTune's regularizer for seven alternatives on the same single prompt. The best gains are of the same order as retuning \(\lambda\) alone, and losses that gain on one dataset tend to lose on the other.</p>
+  <figure class="chart wide mid" id="lossFig">
+    <div class="panel">
+      <div class="pchips"><button type="button" class="pill on" data-ds="0" aria-pressed="true">Caltech101</button><button type="button" class="pill" data-ds="1" aria-pressed="false">Flowers102</button><button type="button" id="lossRp" class="replay" aria-label="Replay the animation"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button></div>
+      <div class="legend"><span><i class="key k-up"></i>gain</span><span><i class="key k-down"></i>loss</span><span><i class="key k-band"></i>gain from retuning <i class="it">λ</i> alone</span></div>
+      <div class="lbars" id="lbars"></div>
+      <div class="axis laxis" id="laxis"></div>
+    </div>
+    <figcaption>Change in HM against MergeTune's cosine regularizer at \(\lambda = 8\), best over each loss's hyperparameter sweep (seed 1, CoOp initialization). The shaded band is what sweeping \(\lambda \in \{4, 8, 10, 16\}\) gains by itself.</figcaption>
+  </figure>
+  <p class="punch">The pattern points to the shared prompt, not to the choice of loss.</p>
 </section>
 
-<section id="method">
-  <h2>Two prompts and a corridor</h2>
+<!-- ============================================================ CHAPTER 2 -->
+<section class="chapter" id="ch2">
+  <h2 class="chtitle"><b>2</b> Two prompts, one corridor</h2>
+
+  <h3 class="beat" id="b-two">Each objective gets its own prompt</h3>
   <p>DMC starts two prompts from the same fine-tuned checkpoint. The specialization prompt <span class="m-spec">\(\mathbf{c}_{\mathrm{spec}}\)</span> is trained by cross-entropy, the generalization prompt <span class="m-gen">\(\mathbf{c}_{\mathrm{gen}}\)</span> by the anchor. The only term that couples them is a corridor: every normalized mixture of their text features must classify base images well.</p>
   <div class="eq">\[ \htmlClass{m-corr}{\widetilde f(\alpha)} = \ell_2\big(\htmlClass{m-gen}{f_{\mathrm{gen}}} + \alpha\,(\htmlClass{m-spec}{f_{\mathrm{spec}}} - \htmlClass{m-gen}{f_{\mathrm{gen}}})\big) \]</div>
-  <div class="eq eq-loss">\[ \mathcal{L}_{\mathrm{DMC}} = \underbrace{\htmlClass{m-spec}{\mathcal{L}_{\mathrm{CE}}(f_{\mathrm{spec}}) + \lambda_{\mathrm{VA}}\mathcal{L}_{\mathrm{VA}}}}_{\htmlClass{m-spec}{\mathbf{c}_{\mathrm{spec}}\text{ only}}} + \underbrace{\htmlClass{m-gen}{\lambda_{\mathrm{gen}}\,\mathcal{R}(f_{\mathrm{gen}}, f_{w_1})}}_{\htmlClass{m-gen}{\mathbf{c}_{\mathrm{gen}}\text{ only}}} + \underbrace{\htmlClass{m-corr}{\beta\,\mathbb{E}_{\alpha\sim\mathcal{U}[0,1]}\,\mathcal{L}_{\mathrm{CE}}\big(\widetilde f(\alpha)\big)}}_{\htmlClass{m-corr}{\text{corridor, both}}} \]</div>
-  <div class="eq eq-narrow">\[ \begin{aligned} \mathcal{L}_{\mathrm{DMC}} = {} & \htmlClass{m-spec}{\mathcal{L}_{\mathrm{CE}}(f_{\mathrm{spec}}) + \lambda_{\mathrm{VA}}\mathcal{L}_{\mathrm{VA}}} \\ {}+{} & \htmlClass{m-gen}{\lambda_{\mathrm{gen}}\,\mathcal{R}(f_{\mathrm{gen}}, f_{w_1})} \\ {}+{} & \htmlClass{m-corr}{\beta\,\mathbb{E}_{\alpha}\,\mathcal{L}_{\mathrm{CE}}\big(\widetilde f(\alpha)\big)} \end{aligned} \]</div>
-  <p>The corridor is drawn in text-feature space because logits are linear in the text features, so every point of the segment is itself a classifier. A segment between prompts would not have this property. After training we fix <span class="nw">\(\alpha = 0.20\)</span> for all datasets and merge the features once.</p>
+  <div class="eqs three">
+    <div class="eqc spec">
+      <div class="eqh">\(\mathbf{c}_{\mathrm{spec}}\) only</div>
+      <div class="eqn">\[ \htmlClass{m-spec}{\mathcal{L}_{\mathrm{CE}}(f_{\mathrm{spec}}) + \lambda_{\mathrm{VA}}\mathcal{L}_{\mathrm{VA}}} \]</div>
+      <div class="eqd">Fit the base classes, while keeping CLIP's class similarities on each image.</div>
+    </div>
+    <div class="eqc gen">
+      <div class="eqh">\(\mathbf{c}_{\mathrm{gen}}\) only</div>
+      <div class="eqn">\[ \htmlClass{m-gen}{\lambda_{\mathrm{gen}}\,\mathcal{R}(f_{\mathrm{gen}}, f_{w_1})} \]</div>
+      <div class="eqd">Stay close to the zero-shot text features.</div>
+    </div>
+    <div class="eqc corr">
+      <div class="eqh">corridor, both prompts</div>
+      <div class="eqn">\[ \htmlClass{m-corr}{\beta\,\mathbb{E}_{\alpha\sim\mathcal{U}[0,1]}\,\mathcal{L}_{\mathrm{CE}}\big(\widetilde f(\alpha)\big)} \]</div>
+      <div class="eqd">Every classifier on the segment must be accurate on base classes.</div>
+    </div>
+  </div>
+  <p class="eqsum">\(\mathcal{L}_{\mathrm{DMC}}\) is the sum of the three terms.</p>
 
+  <h3 class="beat" id="b-corr">Every point of the corridor is a classifier</h3>
+  <p>The corridor is drawn in text-feature space because logits are linear in the text features, so every point of the segment is itself a classifier. A segment between prompts would not have this property. After training we fix <span class="nw">\(\alpha = 0.20\)</span> for all datasets and merge the features once. Drag along the corridor:</p>
   <figure class="widget" id="widget">
     <svg id="wSvg" viewBox="0 0 600 190" role="img" aria-labelledby="wTitle">
       <title id="wTitle">The corridor from f_gen to f_spec; the ring marks the classifier selected by alpha and the star marks alpha = 0.20.</title>
@@ -190,53 +273,63 @@
     </div>
   </figure>
 
+  <h3 class="beat" id="b-blind">Two class-blind regularizers</h3>
   <div class="aside">
     <div>
-      <h3>Visual Anchor</h3>
+      <h4>Visual Anchor</h4>
       <p>Freed from the anchor, cross-entropy tends to push base classes apart and erase the smaller similarities CLIP keeps between related classes. The Visual Anchor matches CLIP's zero-shot class-similarity distribution on each training image with a KL term that never reads the label. It is a refinement: in our ablation it helps on two of four datasets.</p>
     </div>
     <div>
-      <h3>Class-permutation invariance</h3>
+      <h4>Class-permutation invariance</h4>
       <p>A regularizer that depends on which class is which leaks base-class identity into the prompt. Under idealized assumptions, Fano's inequality turns that leak into a lower bound on the drop in novel accuracy. We rely on the bound for the direction of the effect, not its size. Invariance is necessary, not sufficient; both regularizers in DMC satisfy it.</p>
     </div>
   </div>
+  <p class="punch">At test time DMC keeps one point of the corridor: the inference cost of a single prompt.</p>
 </section>
 
-<section id="results">
-  <h2>Results</h2>
-  <p>Across 11 datasets, DMC raises the average HM of MergeTune, the single-prompt method it builds on, from 76.45 to 77.23 with CoOp and from 76.43 to 76.76 with KgCoOp.</p>
+<!-- ============================================================ CHAPTER 3 -->
+<section class="chapter" id="ch3">
+  <h2 class="chtitle"><b>3</b> The frontier moves</h2>
 
-  <figure class="fig wide">
-    <div class="paper"><img src="assets/fig1_overview_main.png" width="1750" height="694" loading="lazy" decoding="async" alt="Three loss-landscape panels on Flowers102. Left: the straight path from zero-shot CLIP to the single-prompt baseline crosses a high-loss region. Middle: at epochs 0, 5, 50 and 100 the two DMC endpoints start together and move apart. Right: the trained corridor lies in a low-loss valley, with the operating point marked by a star; an inset shows base, novel and harmonic-mean accuracy along alpha."></div>
-    <figcaption>Joint base and novel cross-entropy on Flowers102, in a 2-D slice of text-feature space. The path from zero-shot CLIP to the single-prompt baseline crosses high loss. The two DMC prompts start together, move apart, and end with a corridor in a valley that path never enters.</figcaption>
-  </figure>
-
+  <h3 class="beat" id="b-front">Base and novel rise together</h3>
+  <p>Sweeping \(\alpha\) traces each corridor in the base-novel plane. On the four datasets below, the deployed point sits up and to the right of MergeTune, the single-prompt method DMC builds on.</p>
   <figure class="fig wide">
     <div class="paper"><img src="assets/fig2_pareto_main.png" width="1607" height="392" loading="lazy" decoding="async" alt="Base versus novel accuracy on Caltech101, SUN397, UCF101 and EuroSAT. Each DMC curve sweeps alpha from the generalization to the specialization endpoint; the operating point at alpha 0.20 lies above and to the right of the MergeTune point."></div>
-    <figcaption>Each curve sweeps \(\alpha\) from \(\mathbf{c}_{\mathrm{gen}}\) to \(\mathbf{c}_{\mathrm{spec}}\). On these four datasets the star (<span class="nw">\(\alpha = 0.20\)</span>) sits up and to the right of MergeTune (gray): base and novel accuracy rise together.</figcaption>
+    <figcaption>Each curve sweeps \(\alpha\) from \(\mathbf{c}_{\mathrm{gen}}\) to \(\mathbf{c}_{\mathrm{spec}}\). The star (<span class="nw">\(\alpha = 0.20\)</span>) sits up and to the right of MergeTune (gray): base and novel accuracy rise together.</figcaption>
   </figure>
 
+  <h3 class="beat" id="b-valley">The corridor lies in a low-loss valley</h3>
+  <p>In a 2-D slice of text-feature space, the straight path from zero-shot CLIP to the single-prompt baseline crosses high loss. The two DMC prompts start together, move apart, and end with a corridor in a valley that path never enters.</p>
+  <figure class="fig wide">
+    <div class="paper"><img src="assets/fig1_overview_main.png" width="1750" height="694" loading="lazy" decoding="async" alt="Three loss-landscape panels on Flowers102. Left: the straight path from zero-shot CLIP to the single-prompt baseline crosses a high-loss region. Middle: at epochs 0, 5, 50 and 100 the two DMC endpoints start together and move apart. Right: the trained corridor lies in a low-loss valley, with the operating point marked by a star; an inset shows base, novel and harmonic-mean accuracy along alpha."></div>
+    <figcaption>Joint base and novel cross-entropy on Flowers102.</figcaption>
+  </figure>
+
+  <h3 class="beat" id="b-eleven">Consistent across 11 datasets</h3>
+  <p>Across 11 datasets, DMC raises the average HM of MergeTune from 76.45 to 77.23 with CoOp and from 76.43 to 76.76 with KgCoOp. Hover or focus a cell for both values.</p>
   <figure class="chart wide" id="heat">
     <div id="heatWide" class="heat-wide"></div>
     <div id="heatTall" class="heat-tall"></div>
     <figcaption>HM of DMC minus HM of MergeTune. DMC is ahead on 8 of the 10 non-ImageNet datasets with CoOp and 7 of 10 with KgCoOp; the drops are within seed spread. MergeTune and DMC results on this page are means over three seeds at <span class="nw">\(\alpha = 0.20\)</span>.</figcaption>
   </figure>
 
-  <h3 class="sub-h">Is it the extra prompt?</h3>
+  <h3 class="beat" id="b-param">Not the extra prompt</h3>
   <p>DMC trains two prompts of 2K parameters each. A single CoOp prompt with 8K parameters still trails it on all four datasets we tested, by 1.1 to 5.1 HM. Two prompts trained without the anchor score below MergeTune, because both collapse onto the same base-specialized solution.</p>
-
   <figure class="chart" id="paramChart">
     <div class="legend"><span><i class="dot d1"></i>1 prompt, 2K</span><span><i class="dot d2"></i>4K</span><span><i class="dot d3"></i>8K</span><span><i class="dot d4"></i>DMC, 2 × 2K</span></div>
     <div class="dots" id="dots"></div>
     <div class="axis daxis"></div>
     <figcaption>HM with CoOp as the base method.</figcaption>
   </figure>
+  <p class="punch">The base-novel frontier moves outward, at no extra inference cost.</p>
 </section>
 
-<section id="limits">
-  <h2>Where it does not help</h2>
-  <p>DMC needs its two endpoints to stay apart after training. On the prompt-tuning baselines they do. On MMA, whose adapter is small, both endpoints collapse onto the same classifier and the corridor shrinks to a point. MMA with DMC still improves a little on MMA with MergeTune, but those gains do not track the residual separation, and both trail the published MMA result, a gap the collapse alone does not explain. Separation is necessary, not sufficient.</p>
+<!-- ============================================================ CHAPTER 4 -->
+<section class="chapter" id="ch4">
+  <h2 class="chtitle"><b>4</b> Where it stops</h2>
 
+  <h3 class="beat" id="b-apart">The endpoints must stay apart</h3>
+  <p>DMC needs its two endpoints to stay apart after training. On the prompt-tuning baselines they do. On MMA, whose adapter is small, both endpoints collapse onto the same classifier and the corridor shrinks to a point. MMA with DMC still improves a little on MMA with MergeTune, but those gains do not track the residual separation, and both trail the published MMA result, a gap the collapse alone does not explain.</p>
   <figure class="chart" id="cosChart">
     <div class="cbars">
       <div class="crow" data-v="0.600"><span class="blab">CoOp</span><span class="track"><span class="fill"></span></span><span class="bval">0.600</span></div>
@@ -246,8 +339,30 @@
     <div class="axis"><span style="left:0">0</span><span style="left:50%">0.5</span><span style="left:100%">1</span></div>
     <figcaption>\(\cos(f_{\mathrm{gen}}, f_{\mathrm{spec}})\) after training, averaged over 10 datasets (runs without Visual Anchor; with it: 0.628, 0.704, 0.996). Near 1, the two endpoints are the same classifier.</figcaption>
   </figure>
+  <p class="punch">Separation is necessary, not sufficient.</p>
 
-  <p>The operating point is also chosen offline. The best \(\alpha\) differs across datasets and cannot be read from base classes alone, which leaves a small gap to the best point on each corridor.</p>
+  <h3 class="beat" id="b-alpha">α is chosen offline</h3>
+  <p>The best \(\alpha\) differs across datasets and cannot be read from base classes alone, which leaves a small gap to the best point on each corridor.</p>
+</section>
+
+<section id="closing" class="closing">
+  <figure class="emblem">
+    <svg viewBox="0 0 360 150" role="img" aria-label="Two prompts, one near zero-shot CLIP and one near the base-class optimum, joined by a corridor; a star marks the deployed point.">
+      <g class="em-goal gen"><circle cx="40" cy="62" r="22"/><circle cx="40" cy="62" r="13"/><circle cx="40" cy="62" r="5"/></g>
+      <g class="em-goal spec"><circle cx="320" cy="62" r="22"/><circle cx="320" cy="62" r="13"/><circle cx="320" cy="62" r="5"/></g>
+      <line class="em-corr" x1="80" y1="62" x2="280" y2="62"/>
+      <circle class="pt f-gen" cx="80" cy="62" r="8"/>
+      <circle class="pt f-spec" cx="280" cy="62" r="8"/>
+      <path class="star em-star" transform="translate(120,62)" d="M0,-12 L3.5,-4.2 L11.4,-3.7 L5.3,1.6 L7.1,9.7 L0,5.4 L-7.1,9.7 L-5.3,1.6 L-11.4,-3.7 L-3.5,-4.2Z"/>
+      <text class="svgtitle" x="40" y="110" text-anchor="middle">generalize</text>
+      <text class="keylab" x="40" y="128" text-anchor="middle">its own prompt</text>
+      <text class="svgtitle" x="320" y="110" text-anchor="middle">specialize</text>
+      <text class="keylab" x="320" y="128" text-anchor="middle">its own prompt</text>
+      <text class="em-c" x="180" y="100" text-anchor="middle">one corridor, one deployed point</text>
+    </svg>
+  </figure>
+  <p class="bigline">Two prompts, one classifier.</p>
+  <p class="after">The two objectives no longer have to share a prompt.</p>
 </section>
 
 <section id="citation">
@@ -255,13 +370,13 @@
   <div class="bib">
     <button type="button" id="copyBib" class="textbtn copy">Copy</button>
 <pre id="bibtex">@misc{marouf2026decoupledmodeconnectivitybasetonovel,
-      title={Decoupled Mode Connectivity for Base-to-Novel Generalization in Vision-Language Models}, 
+      title={Decoupled Mode Connectivity for Base-to-Novel Generalization in Vision-Language Models},
       author={Imad Eddine Marouf and Khalid Oublal and Enzo Tartaglione and Stéphane Lathuilière},
       year={2026},
       eprint={2611.09655},
       archivePrefix={arXiv},
       primaryClass={cs.CV},
-      url={https://arxiv.org/abs/2611.09655}, 
+      url={https://arxiv.org/abs/2611.09655},
 }</pre>
   </div>
 </section>
@@ -275,6 +390,6 @@
 <div id="tip" class="tip" role="tooltip" hidden></div>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-<script defer src="assets/main.js"></script>
+<script defer src="assets/main.js?v=20261218a"></script>
 </body>
 </html>

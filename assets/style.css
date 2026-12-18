@@ -18,8 +18,9 @@
   --wide: 62rem;
   color-scheme: light;
 }
+/* night palette: follows the system unless the day/night switch set data-theme on <html> */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --bg: #141416;
     --card: #1c1c1f;
     --ink: #ebeae5;
@@ -34,6 +35,21 @@
     --neg: #8b847b;
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #141416;
+  --card: #1c1c1f;
+  --ink: #ebeae5;
+  --ink-2: #c3c1ba;
+  --muted: #8f8d86;
+  --rule: #2d2d31;
+  --soft: #242428;
+  --spec: #E97A52;
+  --gen: #62A7DC;
+  --corr: #A39BDB;
+  --good: #5DBB84;
+  --neg: #8b847b;
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

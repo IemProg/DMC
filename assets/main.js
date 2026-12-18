@@ -1,4 +1,4 @@
-/* DMC project page */
+/* DMC project page: hero animation, chapter charts (animated on scroll), alpha widget, table of contents, day/night switch */
 (function () {
   "use strict";
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -9,6 +9,22 @@
   var fmt = function (v, d) { return (v < 0 ? "−" : "") + Math.abs(v).toFixed(d); };
   var signed = function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* ---------- day / night switch: data-theme on <html> overrides the system; kept in localStorage ---------- */
+  (function themeSwitch() {
+    var b = $("themeBtn"); if (!b) return;
+    var root = document.documentElement, mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    function isDark() { var t = root.getAttribute("data-theme"); return t ? t === "dark" : !!(mq && mq.matches); }
+    function sync() { var d = isDark(); b.setAttribute("aria-pressed", d); b.setAttribute("aria-label", d ? "Switch to day mode" : "Switch to night mode"); b.title = b.getAttribute("aria-label"); }
+    b.addEventListener("click", function () {
+      var next = isDark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      sync();
+    });
+    if (mq && mq.addEventListener) mq.addEventListener("change", sync);
+    sync();
+  })();
 
   /* ---------- math ---------- */
   function renderMath() {
@@ -199,6 +215,7 @@
         var bar = el("div", "gbar " + b[1]);
         var i = el("i"); i.style.width = (-b[0] * 100) + "%"; bar.appendChild(i);
         bar.setAttribute("data-tip", d[0] + ", " + b[2] + ": ρ = " + fmt(b[0], 3));
+        bar.tabIndex = 0;
         pair.appendChild(bar);
       });
       row.appendChild(pair);
@@ -206,6 +223,7 @@
       row.appendChild(vals);
       host.appendChild(row);
     });
+    if (!reduce) { host.classList.add("pre"); onVisible(host, function () { setTimeout(function () { host.classList.remove("pre"); }, 150); }, 0.5); }
   })();
 
   /* ---------- heatmap: DMC minus MergeTune HM ---------- */
@@ -232,6 +250,8 @@
       var name = isAvg ? "Average over 11 datasets" : ds[j];
       c.setAttribute("data-tip", base + ", " + name + ": MergeTune " + mt[base][j].toFixed(2) + " → DMC " + dmc[base][j].toFixed(2));
       c.setAttribute("aria-label", c.getAttribute("data-tip"));
+      c.tabIndex = 0;
+      c.style.transitionDelay = (reduce ? 0 : (j * 45 + (base === "KgCoOp" ? 120 : 0))) + "ms";
       return c;
     }
     // wide layout: rows = base methods
@@ -254,6 +274,10 @@
       tall.appendChild(cell("CoOp", j, j === 11));
       tall.appendChild(cell("KgCoOp", j, j === 11));
     }
+    if (!reduce) {
+      [wide, tall].forEach(function (h) { h.classList.add("heat-pre"); });
+      onVisible($("heat"), function () { [wide, tall].forEach(function (h) { h.classList.remove("heat-pre"); }); }, 0.4);
+    }
   })();
 
   /* ---------- parameter dot plot ---------- */
@@ -274,8 +298,11 @@
       var tr = el("div", "dtrack");
       for (var k = 1; k <= 4; k++) {
         var dot = el("i", "dot d" + k);
-        dot.style.left = pos(d[k]);
+        dot.style.left = reduce ? pos(d[k]) : pos(d[1]);
+        dot.dataset.to = pos(d[k]);
+        dot.style.transitionDelay = ((k - 1) * 160) + "ms";
         dot.setAttribute("data-tip", d[0] + ", " + names[k - 1] + ": " + d[k].toFixed(2) + " HM");
+        dot.tabIndex = 0;
         tr.appendChild(dot);
       }
       var lab = el("span", "dlab", d[4].toFixed(1)); lab.style.left = pos(d[4]); tr.appendChild(lab);
@@ -284,12 +311,103 @@
     });
     var ax = document.querySelector(".daxis");
     [65, 75, 85, 95].forEach(function (v) { var s = el("span", null, v); s.style.left = pos(v); ax.appendChild(s); });
+    if (!reduce) {
+      host.classList.add("pre");
+      onVisible(host, function () {
+        setTimeout(function () {
+          host.classList.remove("pre");
+          host.querySelectorAll(".dot").forEach(function (d) { d.style.left = d.dataset.to; });
+        }, 200);
+      }, 0.5);
+    }
   })();
 
   /* ---------- cos bars ---------- */
-  document.querySelectorAll("#cosChart .crow").forEach(function (r) {
-    r.querySelector(".fill").style.width = (+r.dataset.v * 100) + "%";
-  });
+  (function cos() {
+    var host = document.querySelector("#cosChart .cbars"); if (!host) return;
+    host.querySelectorAll(".crow").forEach(function (r, i) {
+      var f = r.querySelector(".fill");
+      f.style.width = (+r.dataset.v * 100) + "%";
+      f.style.transitionDelay = (i * 180) + "ms";
+    });
+    if (!reduce) { host.classList.add("pre"); onVisible(host, function () { setTimeout(function () { host.classList.remove("pre"); }, 150); }, 0.6); }
+  })();
+
+  /* ---------- seven single-prompt losses: pills switch the dataset, bars move between states ---------- */
+  (function losses() {
+    var host = $("lbars"), ax = $("laxis"); if (!host) return;
+    // Delta HM against the cosine regularizer at lambda = 8 (paper, Table tab:loss_mods); [Caltech101, Flowers102]
+    var rows = [
+      ["Fisher-weighted cosine", 0.21, 0.22], ["Prompt-space EWC", 0.03, 0.02], ["KL path", -0.08, 0.01],
+      ["Zero-shot distillation", 0.40, -2.37], ["Weight scheduling", -0.64, -1.46],
+      ["Visual Anchor, same prompt", -0.04, 0.36], ["Test-time interpolation", 0.12, -0.72]
+    ];
+    var DS = ["Caltech101", "Flowers102"], BAND = [0.22, 0.26];   // gain from sweeping lambda alone
+    var LO = -2.5, HI = 0.6, x = function (v) { return (v - LO) / (HI - LO) * 100; }, X0 = x(0);
+    var bars = [], vals = [], bands = [];
+    rows.forEach(function (r) {
+      var row = el("div", "lrow");
+      row.appendChild(el("span", "blab", r[0]));
+      var tr = el("div", "ltrack");
+      var band = el("i", "lband"); tr.appendChild(band); bands.push(band);
+      var z = el("i", "lzero"); z.style.left = X0 + "%"; tr.appendChild(z);
+      var b = el("i", "lbar"); b.style.left = X0 + "%"; b.style.width = "0%"; b.tabIndex = 0; tr.appendChild(b); bars.push(b);
+      row.appendChild(tr);
+      var v = el("span", "bval", ""); row.appendChild(v); vals.push(v);
+      host.appendChild(row);
+    });
+    [-2, -1, 0, 0.5].forEach(function (v) { var s = el("span", null, fmt(v, v % 1 ? 1 : 0)); s.style.left = x(v) + "%"; ax.appendChild(s); });
+    var ds = 0, pills = document.querySelectorAll("#lossFig .pill");
+    function show(k, fromZero) {
+      ds = k;
+      pills.forEach(function (p) { var on = +p.dataset.ds === k; p.classList.toggle("on", on); p.setAttribute("aria-pressed", on); });
+      bands.forEach(function (bd) { bd.style.left = X0 + "%"; bd.style.width = (x(BAND[k]) - X0) + "%"; });
+      rows.forEach(function (r, i) {
+        var v = r[1 + k], b = bars[i];
+        var set = function () {
+          b.style.left = (v < 0 ? x(v) : X0) + "%";
+          b.style.width = Math.abs(x(v) - X0) + "%";
+          b.classList.toggle("neg", v < 0);
+          vals[i].textContent = signed(v);
+          b.setAttribute("data-tip", DS[k] + ", " + r[0] + ": " + signed(v) + " HM (retuning λ alone: +" + BAND[k].toFixed(2) + ")");
+        };
+        if (fromZero && !reduce) {
+          b.style.transition = "none"; b.style.left = X0 + "%"; b.style.width = "0%"; vals[i].textContent = "";
+          void b.offsetWidth; b.style.transition = "";
+          setTimeout(set, 120 + i * 90);
+        } else set();
+      });
+    }
+    pills.forEach(function (p) { p.addEventListener("click", function () { show(+p.dataset.ds, false); }); });
+    var rp = $("lossRp");
+    if (rp) { if (reduce) rp.hidden = true; else rp.addEventListener("click", function () { show(ds, true); }); }
+    if (reduce) show(0, false); else onVisible(host, function () { show(0, true); }, 0.4);
+  })();
+
+  /* ---------- side table of contents: appears after the header, follows the reader ---------- */
+  (function toc() {
+    var nav = document.querySelector(".toc"); if (!nav || !("IntersectionObserver" in window)) return;
+    var hero = document.querySelector(".hero");
+    new IntersectionObserver(function (en) { nav.classList.toggle("show", !en[0].isIntersecting); }, { threshold: 0 }).observe(hero.querySelector(".strip") || hero);
+    var links = {}, chOf = {};
+    nav.querySelectorAll("li a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; chOf[a.getAttribute("href").slice(1)] = a.closest(".tch"); });
+    var targets = Object.keys(links).map(function (id) { return $(id); }).filter(Boolean);
+    function mark() {
+      var cur = null, line = window.innerHeight * 0.35;
+      targets.forEach(function (t) { if (t.getBoundingClientRect().top < line) cur = t.id; });
+      nav.querySelectorAll(".on").forEach(function (n) { n.classList.remove("on"); });
+      if (cur) { links[cur].classList.add("on"); chOf[cur].classList.add("on"); }
+    }
+    var ticking = false;
+    document.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; mark(); }); } }, { passive: true });
+    mark();
+  })();
+
+  /* ---------- closing emblem: the corridor draws in, then the star ---------- */
+  (function closing() {
+    var c = $("closing"); if (!c) return;
+    if (reduce) c.classList.add("in"); else onVisible(c, function () { c.classList.add("in"); }, 0.5);
+  })();
 
   /* ---------- alpha widget ---------- */
   (function widget() {
@@ -353,6 +471,11 @@
     var t = e.target.closest && e.target.closest("[data-tip]");
     if (t) showTip(t, e.clientX, e.clientY); else tip.hidden = true;
   });
+  document.addEventListener("focusin", function (e) {
+    var t = e.target.closest && e.target.closest("[data-tip]");
+    if (t) { var r = t.getBoundingClientRect(); showTip(t, r.left + r.width / 2, r.top); }
+  });
+  document.addEventListener("focusout", function () { tip.hidden = true; });
   document.addEventListener("scroll", function () { tip.hidden = true; }, { passive: true });
 
   /* ---------- copy bibtex ---------- */
